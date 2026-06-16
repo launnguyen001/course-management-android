@@ -5,9 +5,9 @@ import android.content.Intent;
 
 import androidx.annotation.Nullable;
 
-import com.demo.app.LecturerHomeActivity;
-import com.demo.app.StudentHomeActivity;
-import com.demo.app.AdminHomeActivity;
+import com.demo.app.activities.lecturer.LecturerHomeActivity;
+import com.demo.app.activities.student.StudentHomeActivity;
+import com.demo.app.activities.admin.AdminHomeActivity;
 
 import com.demo.app.utils.Roles;
 

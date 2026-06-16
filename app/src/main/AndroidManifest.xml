@@ -12,43 +12,43 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.HITCDemo">
         <activity
-            android:name=".ProfileStudentActivity"
+            android:name=".activities.student.ProfileStudentActivity"
             android:exported="false" />
         <activity
-            android:name=".EnrollmentActivity"
+            android:name=".activities.student.EnrollmentActivity"
             android:exported="false" />
         <activity
-            android:name=".ScheduleActivity"
+            android:name=".activities.admin.schedule.ScheduleActivity"
             android:exported="false" />
         <activity
-            android:name=".AddCourseActivity"
+            android:name=".activities.admin.course.AddCourseActivity"
             android:exported="false" />
         <activity
-            android:name=".CourseDetailActivity"
+            android:name=".activities.admin.course.CourseDetailActivity"
             android:exported="false" />
         <activity
-            android:name=".CourseActivity"
+            android:name=".activities.admin.course.CourseActivity"
             android:exported="false" />
         <activity
-            android:name=".AddSubjectActivity"
+            android:name=".activities.admin.subject.AddSubjectActivity"
             android:exported="false" />
         <activity
-            android:name=".EditSubjectActivity"
+            android:name=".activities.admin.subject.EditSubjectActivity"
             android:exported="false" />
         <activity
-            android:name=".SubjectActivity"
+            android:name=".activities.admin.subject.SubjectActivity"
             android:exported="false" />
         <activity
-            android:name=".AdminHomeActivity"
+            android:name=".activities.admin.AdminHomeActivity"
             android:exported="false" />
         <activity
-            android:name=".LecturerHomeActivity"
+            android:name=".activities.lecturer.LecturerHomeActivity"
             android:exported="false" />
         <activity
-            android:name=".StudentHomeActivity"
+            android:name=".activities.student.StudentHomeActivity"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".activities.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
