@@ -7,6 +7,7 @@ import com.demo.app.models.Enrollment;
 import com.demo.app.models.EnrollmentListItem;
 import com.demo.app.models.Schedule;
 import com.demo.app.repositories.EnrollmentRepository;
+import com.demo.app.utils.Course_Status;
 import com.demo.app.utils.EnrollmentStatus;
 
 import java.util.List;
@@ -15,10 +16,12 @@ public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final ScheduleService scheduleService;
     private final SubjectService subjectService;
+    private final CourseService courseService;
 
     public EnrollmentService(Context context) {
         scheduleService = new ScheduleService(context);
         subjectService = new SubjectService(context);
+        courseService = new CourseService(context);
         enrollmentRepository = new EnrollmentRepository(context.getApplicationContext());
     }
     public void insert(Enrollment enrollment){
@@ -64,7 +67,7 @@ public class EnrollmentService {
                         EnrollmentStatus.CONFLICT
                 );
 
-            } else if (item.getCurrentStd() >= item.getMaxStd()) {
+            } else if (courseService.isFull(courseId)) {
 
                 item.setDisplayStatus(
                         EnrollmentStatus.FULL
@@ -135,7 +138,11 @@ public class EnrollmentService {
     public String validateUnenroll(int studentId, int courseId) {
         int subjectId = subjectService.getSubjectIdByCourseId(courseId);
         int dependentCount = enrollmentRepository.countDependentEnrollments(studentId, subjectId);
-        
+        String status = courseService.getCourseById(courseId).getStatus();
+
+        if(status.equals(Course_Status.ONGOING)){
+            return "Không thể hủy vì môn này đã triển khai";
+        }
         if (dependentCount > 0) {
             return "Không thể hủy vì môn này là điều kiện tiên quyết cho môn khác bạn đã đăng ký.";
         }

@@ -49,7 +49,7 @@ public interface CourseDao {
             "DELETE FROM courses "+
                     "WHERE id= :course_id"
     )
-    void deteletCourseById(int course_id);
+    void deteleCourseById(int course_id);
 
     @Query(
             "UPDATE courses " +
@@ -62,7 +62,7 @@ public interface CourseDao {
             "UPDATE courses " +
                     "SET status = 'CLOSED' " +
                     "WHERE enddate < :currentDate " +
-                    "AND status != 'CLOSED'"
+                    "AND status NOT IN ('CLOSED', 'CANCELLED')"
     )
     void closeExpiredCourses(String currentDate);
     @Query(
@@ -74,6 +74,16 @@ public interface CourseDao {
                     "AND currentstd > 0"
     )
     void autoGoingCourse(String currentDate);
+    @Query(
+            "UPDATE courses " +
+                    "SET status = 'CANCELLED' " +
+                    "WHERE startdate <= :currentDate " +
+                    "AND enddate >= :currentDate " +
+                    "AND status IN ('SCHEDULED','OPEN') "+
+                    "AND currentstd = 0"
+    )
+    void autoCancelCourse(String currentDate);
+
     @Query("UPDATE courses " +
             "SET currentstd = currentstd + 1 " +
             "WHERE id = :courseId")

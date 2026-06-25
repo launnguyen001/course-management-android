@@ -74,10 +74,11 @@ public interface ScheduleDao {
     @Query(" SELECT COUNT(*) FROM schedules s " +
             "INNER JOIN courses c ON s.course_id = c.id " +
             "WHERE s.room_id = :roomId " +
+            "AND c.status NOT IN ('CANCELLED') "+
             "AND s.weekday = :weekday " +
             "AND :startMinute < s.endMinute " +
             "AND :endMinute > s.startMinute " +
-            "AND (:startDate <= c.enddate AND :endDate >= c.startdate)")
+            "AND (:startDate <= c.enddate AND :endDate >= c.startdate) ")
     int countRoomConflictSmart(
             int roomId,
             int weekday,
@@ -90,6 +91,7 @@ public interface ScheduleDao {
     @Query(" SELECT COUNT(*) FROM schedules s " +
             "INNER JOIN courses c ON s.course_id = c.id " +
             "WHERE s.room_id = :roomId " +
+            "AND c.status NOT IN ('CANCELLED') "+
             "AND s.weekday = :weekday " +
             "AND s.id != :scheduleId " +
             "AND :startMinute < s.endMinute " +
@@ -105,37 +107,24 @@ public interface ScheduleDao {
             String endDate
     );
    @Query(" SELECT COUNT(*) FROM schedules s " +
-                   "INNER JOIN courses c ON s.course_id = c.id " +
-                    "WHERE c.lecturer_id = :lecturerId " +
-                    "AND s.weekday = :weekday " +
-                    "AND :startMinute < s.endMinute " +
-                    "AND :endMinute > s.startMinute " +
-                    "AND (:startDate <= c.enddate AND :endDate >= c.startdate)")
-            int countLecturerConflict(
-         int lecturerId,
-       int weekday,
-       int startMinute,
-      int endMinute,
-       String startDate,
-       String endDate
- );
-     @Query(" SELECT COUNT(*) FROM schedules s " +
-                     "INNER JOIN courses c ON s.course_id = c.id " +
-                    "WHERE c.lecturer_id = :lecturerId " +
-                    "AND s.id != :scheduleId " +
-                     "AND s.weekday = :weekday " +
-                     "AND :startMinute < s.endMinute " +
-                   "AND :endMinute > s.startMinute " +
-                     "AND (:startDate <= c.enddate AND :endDate >= c.startdate)")
-             int countLecturerConflictForUpdate(
-          int scheduleId,
-           int lecturerId,
-   int weekday,
-           int startMinute,
-           int endMinute,
-           String startDate,
-           String endDate
- );
+           "INNER JOIN courses c ON s.course_id = c.id " +
+           "WHERE c.lecturer_id = :lecturerId " +
+           "AND c.status NOT IN ('CANCELLED') "+
+           "AND s.weekday = :weekday " +
+           "AND :startMinute < s.endMinute " +
+           "AND :endMinute > s.startMinute " +
+           "AND (:startDate <= c.enddate AND :endDate >= c.startdate)")
+   int countLecturerConflict(int lecturerId, int weekday, int startMinute, int endMinute, String startDate, String endDate);
+   @Query(" SELECT COUNT(*) FROM schedules s " +
+           "INNER JOIN courses c ON s.course_id = c.id " +
+           "WHERE c.lecturer_id = :lecturerId " +
+           "AND c.status NOT IN ('CANCELLED') "+
+           "AND s.id != :scheduleId " +
+           "AND s.weekday = :weekday " +
+           "AND :startMinute < s.endMinute " +
+           "AND :endMinute > s.startMinute " +
+           "AND (:startDate <= c.enddate AND :endDate >= c.startdate)")
+   int countLecturerConflictForUpdate(int scheduleId, int lecturerId, int weekday, int startMinute, int endMinute, String startDate, String endDate);
 
 
     @Query("SELECT EXISTS (SELECT 1 FROM schedules WHERE course_id = :courseId)")

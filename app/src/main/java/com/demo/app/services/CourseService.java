@@ -6,6 +6,7 @@ import android.content.Context;
 import com.demo.app.models.Course;
 import com.demo.app.models.CourseListItem;
 import com.demo.app.repositories.CourseRepository;
+import com.demo.app.utils.Course_Status;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -22,6 +23,7 @@ public class CourseService {
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                 .format(new Date());
         courseRepository.autoGoingCourse(today);
+        courseRepository.autoCancelCourse(today);
         courseRepository.autoCloseExpiredCourses(today);
     }
     public void updateCourseStatus(int courseId, String status){
@@ -74,6 +76,32 @@ public class CourseService {
                              int maxstd,
                              int currentstd,
                              String status){
+
+        Course oldCourse =
+                courseRepository.getCourseById(id);
+
+
+        if(!oldCourse.getStatus()
+                .equals(Course_Status.DRAFT)) {
+
+
+            if(oldCourse.getSubject_id() != subject_id){
+
+                throw new IllegalStateException(
+                        "Không thể đổi Subject khi Course đã triển khai"
+                );
+            }
+
+
+            if(!oldCourse.getCode()
+                    .equals(code)){
+
+
+                throw new IllegalStateException(
+                        "Không thể đổi Course Code"
+                );
+            }
+        }
         Course course=new Course();
 
         course.setId(id);

@@ -92,6 +92,29 @@ public class CourseDetailActivity extends AppCompatActivity {
         handleEvents();
     }
     private boolean canEditStartDate = true;
+    private boolean canEditEndDate = true;
+    private void applyEditRules(){
+
+        boolean draft =
+                course.getStatus()
+                        .equals(Course_Status.DRAFT);
+
+
+        etCode.setEnabled(draft);
+
+
+        spinnerSubject.setEnabled(draft);
+
+
+        spinnerLecturer.setEnabled(draft);
+
+
+        spinnerCohort.setEnabled(draft);
+
+
+        etCurrentStd.setEnabled(false);
+
+    }
     private void initView() {
 
         tvCourseCode = findViewById(R.id.tvCourseCode);
@@ -229,6 +252,14 @@ public class CourseDetailActivity extends AppCompatActivity {
             if (!startDate.after(today)) {
                 canEditStartDate = false;
             }
+            if (Course_Status.ONGOING.equals(course.getStatus())
+                    || Course_Status.CLOSED.equals(course.getStatus())
+                    || Course_Status.CANCELLED.equals(course.getStatus())) {
+
+
+                canEditStartDate = false;
+                canEditEndDate = false;
+            }
 
         } catch (ParseException e) {
             Toast.makeText(
@@ -253,7 +284,8 @@ public class CourseDetailActivity extends AppCompatActivity {
                         course.getCurrentstd()
                 )
         );
-        etCurrentStd.setEnabled(false); // Khóa không cho sửa trực tiếp
+        // Khóa không cho sửa trực tiếp
+        applyEditRules();
 
         setSelectedSubject();
         setSelectedLecturer();
@@ -334,7 +366,19 @@ public class CourseDetailActivity extends AppCompatActivity {
 
             showDatePicker(etStartDate, true);
         });
-        etEndDate.setOnClickListener(v -> showDatePicker(etEndDate, false));
+        etEndDate.setOnClickListener(v -> {
+            if (!canEditEndDate) {
+
+                Toast.makeText(
+                        this,
+                        "Khóa học đã kết thúc hoặc đang diễn ra, không thể sửa ngày kết thúc",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return;
+            }
+            showDatePicker(etEndDate, false);
+        });
 
         btnCancel.setOnClickListener(
                 v -> finish()
@@ -502,19 +546,20 @@ public class CourseDetailActivity extends AppCompatActivity {
 
                 return false;
             }
-            // 4. Chua OPEN thi khong duoc ONGOING
-            if (!Course_Status.OPEN.equals(currentStatus)
-                    && Course_Status.ONGOING.equals(newStatus)) {
+           // 1. ONGOING không được thay
+            if (Course_Status.ONGOING.equals(currentStatus)
+                    && !Course_Status.ONGOING.equals(newStatus)) {
 
                 Toast.makeText(
                         this,
-                        "Khóa học chua san sang",
+                        "Khóa học đang diễn ra, trạng thái do hệ thống quản lý",
                         Toast.LENGTH_SHORT
                 ).show();
 
                 return false;
             }
-            // 1. Có lịch thì không được về DRAFT
+
+            // 2. Có lịch thì không được về DRAFT
             if (scheduleCount > 0
                     && Course_Status.DRAFT.equals(newStatus)) {
 
@@ -527,33 +572,42 @@ public class CourseDetailActivity extends AppCompatActivity {
                 return false;
             }
 
-            // 2. Đã bắt đầu thì không được CANCELLED
-            if (!startDate.after(today)
+            // 3. Đã có sinh viên đăng ký thì không được CANCELLED
+            if ((course.getCurrentstd() > 0)
                     && Course_Status.CANCELLED.equals(newStatus)) {
 
                 Toast.makeText(
                         this,
-                        "Khóa học đã bắt đầu, không thể CANCELLED",
+                        "Khóa học đã có sinh viên đăng ký, không thể CANCELLED",
                         Toast.LENGTH_SHORT
                 ).show();
 
                 return false;
             }
-
-            // 3. Chưa kết thúc thì không được CLOSED
-            if (endDate.after(today)
-                    && Course_Status.CLOSED.equals(newStatus)) {
+            // 4. khong duoc ONGOING
+            if (Course_Status.ONGOING.equals(newStatus)) {
 
                 Toast.makeText(
                         this,
-                        "Khóa học chưa kết thúc, không thể CLOSED",
+                        "Trạng thái ONGOING được hệ thống tự cập nhật",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return false;
+            }
+            // 5. không được CLOSED
+            if (Course_Status.CLOSED.equals(newStatus)) {
+
+                Toast.makeText(
+                        this,
+                        "CLOSED được hệ thống tự cập nhật",
                         Toast.LENGTH_SHORT
                 ).show();
 
                 return false;
             }
 
-            // 5. CLOSED là trạng thái cuối
+            // 6. CLOSED là trạng thái cuối
             if (Course_Status.CLOSED.equals(course.getStatus())
                     && !Course_Status.CLOSED.equals(newStatus)) {
 
@@ -562,6 +616,20 @@ public class CourseDetailActivity extends AppCompatActivity {
                         "Khóa học đã CLOSED, không thể thay đổi trạng thái",
                         Toast.LENGTH_SHORT
                 ).show();
+
+                return false;
+            }
+            // 7. CANCELLED là trạng thái cuối
+            if (Course_Status.CANCELLED.equals(currentStatus)
+                    && !Course_Status.CANCELLED.equals(newStatus)) {
+
+
+                Toast.makeText(
+                        this,
+                        "Khóa học đã bị hủy",
+                        Toast.LENGTH_SHORT
+                ).show();
+
 
                 return false;
             }

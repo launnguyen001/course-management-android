@@ -40,7 +40,7 @@ public class CourseRepository {
         return courseDao.getAllCourseForSchedule();
     }
     public void deleteCourseById(int id){
-        courseDao.deteletCourseById(id);
+        courseDao.deteleCourseById(id);
     }
     public void updateCourseStatus(int id, String status){
         courseDao.updateCourseStatus(id, status);
@@ -50,6 +50,9 @@ public class CourseRepository {
     }
     public void autoGoingCourse(String curentDate){
         courseDao.autoGoingCourse(curentDate);
+    }
+    public void autoCancelCourse(String curentDate){
+        courseDao.autoCancelCourse(curentDate);
     }
     public void increaseCurrentStudent(int courseId){
         courseDao.increaseCurrentStd(courseId);
